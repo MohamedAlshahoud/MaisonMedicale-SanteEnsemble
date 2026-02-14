@@ -16,7 +16,7 @@ class Contact
     private ?int $id = null;
 
     #[ORM\Column(length: 255)]
-    private ?string $nom = null;
+    private ?string $name = null;
 
     #[ORM\Column(length: 255)]
     #[Assert\Email(
@@ -29,20 +29,20 @@ class Contact
     private ?string $telephone = null;
 
     #[ORM\Column(length: 255)]
-    private ?string $sujet = null;
+    private ?string $subject = null;
 
     #[ORM\Column(type: Types::TEXT)]
     private ?string $message = null;
 
-    #[ORM\Column(type: Types::DATETIME_MUTABLE, nullable: true)]
-    private ?\DateTimeInterface $créé;
+    #[ORM\Column()]
+    private bool $read = false;
 
-    #[ORM\Column(nullable: true)]
-    private ?bool $lu = null;
+    #[ORM\Column]
+    private \DateTimeImmutable $createdAt;
 
     public function __construct()
     {
-        $this->créé = new \DateTime();
+        $this->createdAt = new \DateTimeImmutable();
     }
 
 
@@ -51,14 +51,14 @@ class Contact
         return $this->id;
     }
 
-    public function getNom(): ?string
+    public function getName(): ?string
     {
-        return $this->nom;
+        return $this->name;
     }
 
-    public function setNom(string $nom): static
+    public function setName(string $name): static
     {
-        $this->nom = $nom;
+        $this->name = $name;
 
         return $this;
     }
@@ -99,39 +99,32 @@ class Contact
         return $this;
     }
 
-    public function getSujet(): ?string
+    public function getSubject(): ?string
     {
-        return $this->sujet;
+        return $this->subject;
     }
 
-    public function setSujet(string $sujet): static
+    public function setSubject(string $subject): static
     {
-        $this->sujet = $sujet;
+        $this->subject = $subject;
 
         return $this;
     }
 
-    public function getCréé(): ?\DateTimeInterface
+    public function isRead(): ?bool
     {
-        return $this->créé;
+        return $this->read;
     }
 
-    public function setCréé(?\DateTimeInterface $créé): static
+    public function setLu(bool $read): static
     {
-        $this->créé = $créé;
+        $this->read = $read;
 
         return $this;
     }
 
-    public function isLu(): ?bool
+    public function getCreatedAt(): ?\DateTimeImmutable
     {
-        return $this->lu;
-    }
-
-    public function setLu(?bool $lu): static
-    {
-        $this->lu = $lu;
-
-        return $this;
+        return $this->createdAt;
     }
 }
