@@ -19,16 +19,16 @@ class Patient implements UserInterface, PasswordAuthenticatedUserInterface
     private ?int $id = null;
 
     #[ORM\Column(length: 255)]
-    private ?string $nom = null;
+    private ?string $lastname = null;
 
     #[ORM\Column(length: 255)]
-    private ?string $prenom = null;
+    private ?string $firstname = null;
 
     #[ORM\Column(length: 255, unique: true)]
     private ?string $email = null;
 
     #[ORM\Column(length: 255)]
-    private ?string $motDePasse = null;
+    private ?string $password = null;
 
     #[ORM\Column(type: Types::DATE_MUTABLE)]
     private ?\DateTimeInterface $dateNaissance = null;
@@ -42,15 +42,20 @@ class Patient implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column(type: 'json')] // <-- LA CORRECTION CLÉ EST ICI !
     private array $roles = [];
 
-    #[ORM\OneToMany(mappedBy: 'patient', targetEntity: RendezVous::class, orphanRemoval: true)]
-    private Collection $rendezVous;
+    #[ORM\OneToMany(targetEntity: Appointment::class, mappedBy: 'patient', orphanRemoval: true)]
+    private Collection $appointment;
 
     public function __construct()
     {
-        $this->rendezVous = new ArrayCollection();
+        $this->appointment = new ArrayCollection();
         // Optionnel : Vous pouvez définir un rôle par défaut ici pour les nouveaux patients
         // si vous ne voulez pas qu'ils soient créés sans aucun rôle.
         // Par exemple : $this->roles = ['ROLE_PATIENT'];
+    }
+
+    public function __toString(): string
+    {
+        return "{$this->firstname} {$this->lastname}";
     }
 
     public function getId(): ?int
@@ -58,25 +63,25 @@ class Patient implements UserInterface, PasswordAuthenticatedUserInterface
         return $this->id;
     }
 
-    public function getNom(): ?string
+    public function getLastname(): ?string
     {
-        return $this->nom;
+        return $this->lastname;
     }
 
-    public function setNom(string $nom): static
+    public function setLastname(string $lastname): static
     {
-        $this->nom = $nom;
+        $this->lastname = $lastname;
         return $this;
     }
 
-    public function getPrenom(): ?string
+    public function getFirstname(): ?string
     {
-        return $this->prenom;
+        return $this->firstname;
     }
 
-    public function setPrenom(string $prenom): static
+    public function setFirstname(string $firstname): static
     {
-        $this->prenom = $prenom;
+        $this->firstname = $firstname;
         return $this;
     }
 
@@ -91,28 +96,17 @@ class Patient implements UserInterface, PasswordAuthenticatedUserInterface
         return $this;
     }
 
-    public function getMotDePasse(): ?string
-    {
-        return $this->motDePasse;
-    }
-
-    public function setMotDePasse(string $motDePasse): static
-    {
-        $this->motDePasse = $motDePasse;
-        return $this;
-    }
-
     /**
      * @see PasswordAuthenticatedUserInterface
      */
     public function getPassword(): string
     {
-        return $this->motDePasse ?? '';
+        return $this->password ?? '';
     }
 
     public function setPassword(string $password): static
     {
-        $this->motDePasse = $password;
+        $this->password = $password;
         return $this;
     }
 
@@ -189,26 +183,26 @@ class Patient implements UserInterface, PasswordAuthenticatedUserInterface
     }
 
     /**
-     * @return Collection<int, RendezVous>
+     * @return Collection<int, Appointment>
      */
     public function getRendezVous(): Collection
     {
-        return $this->rendezVous;
+        return $this->appointment;
     }
 
-    public function addRendezVou(RendezVous $rendezVou): static
+    public function addRendezVou(Appointment $rendezVou): static
     {
-        if (!$this->rendezVous->contains($rendezVou)) {
-            $this->rendezVous->add($rendezVou);
+        if (!$this->appointment->contains($rendezVou)) {
+            $this->appointment->add($rendezVou);
             $rendezVou->setPatient($this);
         }
 
         return $this;
     }
 
-    public function removeRendezVou(RendezVous $rendezVou): static
+    public function removeRendezVou(Appointment $rendezVou): static
     {
-        if ($this->rendezVous->removeElement($rendezVou)) {
+        if ($this->appointment->removeElement($rendezVou)) {
             // set the owning side to null (unless already changed)
             if ($rendezVou->getPatient() === $this) {
                 $rendezVou->setPatient(null);
@@ -217,10 +211,4 @@ class Patient implements UserInterface, PasswordAuthenticatedUserInterface
 
         return $this;
     }
-
-    public function __toString(): string
-    {
-        return $this->prenom . ' ' . $this->nom;
-    }
-
 }
